@@ -1,0 +1,161 @@
+{
+  "boxsInfo": {
+    "enable": 1,
+    "same_material": [
+      ["100002", "0F7B30F", [{"boxId": 1, "materialId": 0}], "PLA"],
+      ["100003", "0FFFFFF", [{"boxId": 1, "materialId": 1}], "PETG"],
+      ["100003", "0000000", [{"boxId": 1, "materialId": 2}], "PETG"],
+      ["000003", "0000000", [{"boxId": 1, "materialId": 3}], "PETG"]
+    ],
+    "materialBoxs": [
+      {
+        "id": 0,
+        "state": 0,
+        "type": 1,
+        "materials": [
+          {
+            "id": 0,
+            "vendor": "",
+            "type": "",
+            "color": "",
+            "name": "",
+            "minTemp": 0,
+            "maxTemp": 0,
+            "selected": 0,
+            "percent": 100,
+            "editStatus": 2,
+            "rfid": "",
+            "state": 1
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "materialBoxName": "MF003",
+        "ac": 0,
+        "state": 1,
+        "type": 0,
+        "temp": 13.0,
+        "humidity": 33.0,
+        "sn": "[REDACTED]",
+        "materials": [
+          {
+            "id": 0,
+            "vendor": "Generic",
+            "type": "PLA",
+            "name": "Generic PLA-Silk",
+            "rfid": "00002",
+            "color": "#0f7b30f",
+            "minTemp": 190,
+            "maxTemp": 240,
+            "pressure": 0.04,
+            "percent": 75,
+            "state": 2,
+            "selected": 0,
+            "editStatus": 0,
+            "scrap": 0,
+            "remaining_length": 247500.0
+          },
+          {
+            "id": 1,
+            "vendor": "Generic",
+            "type": "PETG",
+            "name": "Generic PETG",
+            "rfid": "00003",
+            "color": "#0ffffff",
+            "minTemp": 220,
+            "maxTemp": 270,
+            "pressure": 0.07,
+            "percent": 78,
+            "state": 2,
+            "selected": 0,
+            "editStatus": 0,
+            "scrap": 0,
+            "remaining_length": 257400.0
+          },
+          {
+            "id": 2,
+            "vendor": "Generic",
+            "type": "PETG",
+            "name": "Generic PETG",
+            "rfid": "00003",
+            "color": "#0000000",
+            "minTemp": 220,
+            "maxTemp": 270,
+            "pressure": 0.07,
+            "percent": 61,
+            "state": 2,
+            "selected": 0,
+            "editStatus": 0,
+            "scrap": 0,
+            "remaining_length": 201300.0
+          },
+          {
+            "id": 3,
+            "vendor": "Generic",
+            "type": "PETG",
+            "name": "Generic PETG",
+            "rfid": "00003",
+            "color": "#0000000",
+            "minTemp": 220,
+            "maxTemp": 270,
+            "pressure": 0.07,
+            "percent": 100,
+            "state": 1,
+            "selected": 0,
+            "editStatus": 1,
+            "scrap": 0
+          }
+        ]
+      }
+    ],
+    "colorMatch": [
+      {"id": "T1A", "boxId": 1, "materialId": 0},
+      {"id": "T1B", "boxId": 1, "materialId": 1},
+      {"id": "T1C", "boxId": 1, "materialId": 2},
+      {"id": "T1D", "boxId": 1, "materialId": 3}
+    ]
+  },
+  "boxConfig": {
+    "autoRefill": 1,
+    "cAutoFeed": 1,
+    "cSelfTest": 0,
+    "cAutoUpdateFilament": 0
+  },
+  "boxState": {
+    "id": 1,
+    "state": 1,
+    "humidity": 34.0,
+    "temp": 13.0
+  },
+  "statusSnippet": {
+    "model": "F012",
+    "cfsConnect": 1,
+    "state": 2,
+    "deviceState": 0,
+    "feedState": 0,
+    "materialDetect": 0,
+    "materialDetector1": 1,
+    "materialStatus": 0,
+    "boxTemp": 13,
+    "targetBoxTemp": 0,
+    "nozzleTemp": "14.580000",
+    "targetNozzleTemp": 0,
+    "bedTemp0": "11.320000",
+    "targetBedTemp0": 0,
+    "lightSw": 0,
+    "printProgress": 100,
+    "dProgress": 0,
+    "layer": 0,
+    "TotalLayer": 0,
+    "printJobTime": 4497,
+    "printLeftTime": 0,
+    "err": {"errcode": 0, "key": 0, "value": ""}
+  },
+  "materialTypes": [
+    "ABS", "ABS-CF", "ABS-FR", "ABS-GF", "ASA", "BVOH",
+    "PA", "PA-CF", "PA-GF", "PC", "PC-CF", "PET", "PET-CF",
+    "PETG", "PETG-CF", "PETG-GF", "PLA", "PLA-CF", "PLA-GF",
+    "PP", "PVA", "TPU"
+  ]
+}
