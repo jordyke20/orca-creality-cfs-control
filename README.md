@@ -47,7 +47,8 @@ Busy and unknown printer states always block writes, `feedInOrOut` requires `fee
 
 ## Screenshots
 
-Placeholder. Add OrcaSlicer `2.5.4` + K2 Pro screenshots here when ready.
+<img width="1204" height="523" alt="image" src="https://github.com/user-attachments/assets/549b39fd-5d5a-4c97-8221-e83f2f575efa" />
+
 
 ## Install
 
