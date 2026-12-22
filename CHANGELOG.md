@@ -1,15 +1,14 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+## [0.1.0] - 2026-12-22
 
-## [0.1.0] - 2026-12-21
+First release, tested on Windows 11 with OrcaSlicer `2.5.4` and Creality K2 Pro (`F012`).
 
-### Added
-- Single-file OrcaSlicer `2.5.4+` plugin (`creality_cfs_control_plugin.py`) using only the Python standard library.
-- Hardened RFC 6455 plain `ws://` client (`Sec-WebSocket-Accept`, client masking, fragmentation, interleaved Ping/Pong/Close, header/frame/message caps, `heart_beat` -> `ok`, exponential backoff paused on permission denial, clean `Close(1000)`).
-- SSRF and redaction layer (RFC 1918 IPv4 / `.local` validation, CR/LF reject, post-connect `getpeername()` check, sensitive-field and IPv4/MAC log redaction).
-- Multi-printer manager following OrcaSlicer's active preset `print_host`, optional `printer_ip` and `extra_printers`, keeping one active WebSocket open at a time.
-- Defensive parser verified against a redacted Creality K2 Pro (`F012`) fixture (`boxsInfo`, `boxConfig`, `boxState`, `retMaterials` typo handling, `#0RRGGBB` -> `#RRGGBB` normalization, 0–4 CFS units, external spool, sensor error codes).
-- Guarded write-command builders (`boxConfig`, `modifyMaterial`, `feedInOrOut`) gated by `enable_controls` (`true` by default; set `false` for read-only mode) with busy/unknown printer-state interlocks and per-action cooldowns.
-- Self-contained dark inline HTML/CSS/SVG/JS UI with offline CSP, printer tab bar, status strip, inline SVG spools, humidity indicators, edit modal with live preview, and load/unload confirmation modal (`textContent`-only DOM updates, strict `#RRGGBB` validation).
-- Read-only discovery probe (`tests/probe_9999.py`), redacted protocol notes (`docs/PROTOCOL_9999.md`), fixture (`tests/fixtures/k2pro_box_sample.json`), and stdlib unit test suite (`tests/mock_ws_server.py`, `tests/test_parser.py`, `tests/test_ws_client.py`).
+- Single-file OrcaSlicer plugin (`creality_cfs_control_plugin.py`) using only the Python standard library.
+- RFC 6455 plain `ws://` client on port `9999` with `Sec-WebSocket-Accept` check, masking, fragmentation, Ping/Pong/Close, 16 KiB header cap, 4 MiB frame/message caps, `heart_beat` -> `ok`, exponential backoff paused on permission denial, and `Close(1000)` cleanup.
+- Host allowlist for RFC 1918 IPv4 and `.local`, CR/LF rejection, post-connect `getpeername()` check, and sensitive-field log redaction.
+- Printer tab bar following the active preset's `print_host` (plus `printer_ip` and `extra_printers`), keeping one socket open at a time.
+- Parser covering 0–4 CFS units, external spool (`boxId 0`), `#0RRGGBB` -> `#RRGGBB` normalization, `boxConfig`, `boxState`, `retMaterials` (including the firmware `meterialType` typo), and unit error codes.
+- Write commands default to locked (`enable_controls: false`). Top-bar toggle (`Locked (Read-Only)` / `Controls Active`) unlocks controls for the current session via Python's write gate (`set_session_controls`); `PRINTING`/busy interlocks, confirmation modal for `feedInOrOut`, and read-only `cSelfTest` stay enforced.
+- Live-verified on K2 Pro: read-only monitoring, `boxConfig` (excl. `cSelfTest`), `modifyMaterial`, and `feedInOrOut`.
+- Read-only discovery probe (`tests/probe_9999.py`), protocol notes (`docs/PROTOCOL_9999.md`), redacted fixture, and stdlib unit tests.

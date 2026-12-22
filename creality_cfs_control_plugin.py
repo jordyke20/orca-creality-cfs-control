@@ -19,9 +19,10 @@ Design rules:
   accepted; the connected peer address is re-validated with ``getpeername()``
   before the HTTP Upgrade request is sent.
 - Exactly one printer socket is kept open (the selected printer tab).
-- All write commands are gated by ``enable_controls`` (enabled by default;
-  set to ``false`` for read-only mode) and are blocked by a busy/printing
-  interlock.
+- Write commands are locked by default (``enable_controls: false``). Unlock
+  them for the current session via the top-bar toggle, or set
+  ``enable_controls`` to ``true`` in Config to start unlocked. Busy/printing
+  interlocks apply in both modes.
 - Sensitive fields (serial numbers, MAC/IP addresses, tokens, ...) are
   redacted from all log output.
 """
@@ -69,7 +70,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "extra_printers": [],
     "ws_port": DEFAULT_WS_PORT,
     "ws_path": DEFAULT_WS_PATH,
-    "enable_controls": True,
+    "enable_controls": False,
     "refresh_throttle_ms": DEFAULT_REFRESH_THROTTLE_MS,
     "auto_reconnect": True,
 }
@@ -380,7 +381,7 @@ class PluginSettings:
     extra_printers: tuple[ExtraPrinter, ...] = ()
     ws_port: int = DEFAULT_WS_PORT
     ws_path: str = DEFAULT_WS_PATH
-    enable_controls: bool = True
+    enable_controls: bool = False
     refresh_throttle_ms: int = DEFAULT_REFRESH_THROTTLE_MS
     auto_reconnect: bool = True
 
@@ -1656,6 +1657,7 @@ class PrinterManager:
         self._selected: str | None = None
         self._follow_active = True
         self._suspended = False
+        self._session_controls: bool | None = None
         self._settings = PluginSettings()
         self._conn: PrinterConnection | None = None
 
@@ -1825,20 +1827,36 @@ class PrinterManager:
             if conn.thread.is_alive() and conn.thread is not threading.current_thread():
                 conn.thread.join(join_timeout)
 
+    def set_session_controls(self, enabled: Any) -> bool:
+        """Override write-gate state for the current session (strict bool)."""
+        if not isinstance(enabled, bool):
+            return False
+        with self._lock:
+            self._session_controls = enabled
+        return True
+
+    def controls_enabled(self) -> bool:
+        """Return effective write-gate state (session toggle overrides Config)."""
+        with self._lock:
+            return self._settings.enable_controls if self._session_controls is None else self._session_controls
+
     def send_control(self, action: Any, params: Any) -> dict[str, Any]:
         """Validate and send a control command to the selected printer."""
         with self._lock:
-            conn, settings = self._conn, self._settings
+            conn = self._conn
+            enabled = self._settings.enable_controls if self._session_controls is None else self._session_controls
         if conn is None or conn.stopped:
             raise ControlError("not_connected", "Printer is not connected.")
-        payload = build_control_command(action, params, conn.state, enable_controls=settings.enable_controls)
+        payload = build_control_command(action, params, conn.state, enable_controls=enabled)
         conn.send_control(payload, feed=action == "feed")
         return payload
 
     def view(self) -> dict[str, Any]:
         """Return a JSON-safe view model for the UI."""
         with self._lock:
-            conn, settings, selected = self._conn, self._settings, self._selected
+            conn, selected = self._conn, self._selected
+            enabled = self._settings.enable_controls if self._session_controls is None else self._session_controls
+            session_override = self._session_controls is not None
             printers = [
                 {
                     "key": p.key,
@@ -1853,7 +1871,8 @@ class PrinterManager:
         data: dict[str, Any] = {
             "printers": printers,
             "selected": selected,
-            "enable_controls": settings.enable_controls,
+            "enable_controls": enabled,
+            "session_override": session_override,
             "connection": {"status": CONN_STOPPED, "message": ""},
             "printer": None,
         }
@@ -2050,6 +2069,12 @@ button{font:inherit;color:var(--text)}
 .badge.auto{color:var(--accent);border-color:rgba(30,194,139,.45)}
 .badge.lock{color:var(--warn);border-color:rgba(240,167,58,.45)}
 .badge.on{color:var(--accent);border-color:rgba(30,194,139,.45)}
+.mode-toggle{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;
+  font-weight:700;cursor:pointer;white-space:nowrap;border:1px solid var(--line2);transition:background .15s,border-color .15s}
+.mode-toggle.locked{color:var(--text);background:var(--card2);border-color:#535d69}
+.mode-toggle.locked:hover{background:#2d343d;border-color:#748191}
+.mode-toggle.active{color:#ffd089;background:rgba(240,167,58,.16);border-color:rgba(240,167,58,.75)}
+.mode-toggle.active:hover{background:rgba(240,167,58,.24)}
 .top-actions{display:flex;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;border-radius:8px;
   border:1px solid var(--line2);background:var(--card2);color:var(--text);cursor:pointer;font-weight:600;font-size:12px;
@@ -2179,7 +2204,7 @@ input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line2)
   </div>
   <nav id="tabs" class="tabs" aria-label="Printers"></nav>
   <div class="top-actions">
-    <span id="modeBadge" class="badge lock">Read-Only (enable_controls: false)</span>
+    <button id="modeToggle" class="mode-toggle locked" type="button" aria-pressed="false" title="Toggle write controls for this session">Locked (Read-Only)</button>
     <button id="reconnectBtn" class="btn" type="button" title="Reconnect to the selected printer">Reconnect</button>
   </div>
 </header>
@@ -2354,7 +2379,7 @@ input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line2)
   /* ---------- control state ---------- */
   function lockReason() {
     if (!view) return "Not connected.";
-    if (!view.enable_controls) return "Locked (Read-Only): set enable_controls to true in the plugin Config.";
+    if (!view.enable_controls) return "Locked (Read-Only): click Locked (Read-Only) in the top bar or set enable_controls to true in Config.";
     if (!view.connection || view.connection.status !== "live") return "Printer is not connected.";
     if (view.interlock) return view.interlock;
     return null;
@@ -2390,9 +2415,20 @@ input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line2)
       b.addEventListener("click", function () { if (!p.selected) send({type: "select_printer", key: p.key}); });
       nav.appendChild(b);
     });
-    var badge = $("modeBadge");
-    if (view && view.enable_controls) { badge.className = "badge on"; badge.textContent = "Controls enabled"; }
-    else { badge.className = "badge lock"; badge.textContent = "Read-Only (enable_controls: false)"; }
+    var toggle = $("modeToggle");
+    if (view && view.enable_controls) {
+      toggle.className = "mode-toggle active";
+      toggle.textContent = "Controls Active";
+      toggle.setAttribute("aria-pressed", "true");
+      toggle.title = view.session_override
+        ? "Unlocked for this session only. Click to lock (Read-Only)."
+        : "Unlocked via Config (enable_controls: true). Click to lock for this session.";
+    } else {
+      toggle.className = "mode-toggle locked";
+      toggle.textContent = "Locked (Read-Only)";
+      toggle.setAttribute("aria-pressed", "false");
+      toggle.title = "Click to unlock write controls for this session (busy/printing interlocks stay active).";
+    }
   }
 
   /* ---------- render: banners ---------- */
@@ -2745,6 +2781,9 @@ input[type=color]{width:38px;height:32px;padding:0;border:1px solid var(--line2)
   $("colorInput").addEventListener("input", function () { $("hexInput").value = $("colorInput").value.toUpperCase(); updatePreview(); });
   $("editSave").addEventListener("click", saveEdit);
   $("confirmOk").addEventListener("click", doConfirm);
+  $("modeToggle").addEventListener("click", function () {
+    send({type: "set_session_controls", enabled: !(view && view.enable_controls)});
+  });
   $("reconnectBtn").addEventListener("click", function () { send({type: "reconnect"}); });
   document.addEventListener("visibilitychange", function () { send({type: document.hidden ? "suspend" : "resume"}); });
   window.addEventListener("pagehide", function () { send({type: "suspend"}); });
@@ -2918,6 +2957,9 @@ if orca is not None:  # pragma: no cover - exercised inside OrcaSlicer only
                     self._post_view(force_catalog=True)
                 elif msg_type == "select_printer":
                     self._manager.select(data.get("key"))
+                    self._post_view()
+                elif msg_type == "set_session_controls":
+                    self._manager.set_session_controls(data.get("enabled"))
                     self._post_view()
                 elif msg_type == "reconnect":
                     self._sync_on_ui_thread()

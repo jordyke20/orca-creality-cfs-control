@@ -259,6 +259,57 @@ class TestControlInterlocks(unittest.TestCase):
             plugin.build_control_command("box_config", {"key": "cSelfTest", "value": 1}, st, enable_controls=True)
         self.assertEqual(ctx.exception.code, "invalid_params")
 
+    def test_session_controls_toggle_through_python_gate(self) -> None:
+        p1, p2 = _patch_loopback()
+        with p1, p2, MockWsServer(initial_frames=[json_frame({"state": 0, "feedState": 0, "deviceState": 0})]) as srv:
+            mgr = plugin.PrinterManager(lambda k: None, lambda k, s, m: None)
+            mgr.update_printers(plugin.PluginSettings(ws_port=srv.port), [], ("K2 Pro", "192.168.1.50"))
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                conn = mgr.connection()
+                if conn is not None and conn.status == plugin.CONN_LIVE and conn.state.has_status:
+                    break
+                time.sleep(0.05)
+
+            conn = mgr.connection()
+            assert conn is not None
+            conn.state.apply_message({"boxConfig": {"autoRefill": 1, "cAutoFeed": 1, "cSelfTest": 0, "cAutoUpdateFilament": 0}})
+
+            # Default is locked (enable_controls: false).
+            self.assertFalse(mgr.controls_enabled())
+            self.assertFalse(mgr.view()["enable_controls"])
+            with self.assertRaises(plugin.ControlError) as ctx:
+                mgr.send_control("box_config", {"key": "autoRefill", "value": 0})
+            self.assertEqual(ctx.exception.code, "controls_disabled")
+
+            # Strict bool required.
+            self.assertFalse(mgr.set_session_controls("yes"))
+            self.assertFalse(mgr.controls_enabled())
+
+            # Unlock for session -> write succeeds while idle.
+            self.assertTrue(mgr.set_session_controls(True))
+            self.assertTrue(mgr.controls_enabled())
+            view = mgr.view()
+            self.assertTrue(view["enable_controls"])
+            self.assertTrue(view["session_override"])
+            payload = mgr.send_control("box_config", {"key": "autoRefill", "value": 0})
+            self.assertEqual(payload["params"]["boxConfig"]["autoRefill"], 0)
+
+            # PRINTING interlock still blocks writes even when unlocked.
+            conn.state.apply_message({"state": 1})
+            with self.assertRaises(plugin.ControlError) as ctx:
+                mgr.send_control("box_config", {"key": "autoRefill", "value": 1})
+            self.assertEqual(ctx.exception.code, "printer_busy")
+
+            # Re-locking blocks writes again even when idle.
+            conn.state.apply_message({"state": 0})
+            self.assertTrue(mgr.set_session_controls(False))
+            self.assertFalse(mgr.controls_enabled())
+            with self.assertRaises(plugin.ControlError) as ctx:
+                mgr.send_control("box_config", {"key": "autoRefill", "value": 1})
+            self.assertEqual(ctx.exception.code, "controls_disabled")
+            mgr.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

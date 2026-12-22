@@ -139,7 +139,7 @@ class TestParser(unittest.TestCase):
         self.assertEqual(settings.printer_ip, "")
         self.assertEqual(settings.ws_port, 9999)
         self.assertEqual(settings.ws_path, "/")
-        self.assertTrue(settings.enable_controls)
+        self.assertFalse(settings.enable_controls)
         self.assertEqual(settings.refresh_throttle_ms, 500)
         self.assertFalse(settings.auto_reconnect)
         self.assertEqual(len(settings.extra_printers), 2)
