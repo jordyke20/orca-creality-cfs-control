@@ -1560,7 +1560,7 @@ class PrinterConnection:
             except PermissionError:
                 self._set_status(
                     CONN_PERMISSION,
-                    "OrcaSlicer asked for network permission. Click Yes in the dialog, then press Reconnect.",
+                    "Network permission was denied. Click Yes in OrcaSlicer's dialog (or allow Local Network access on macOS), then press Reconnect.",
                 )
                 self._close_ws(ws)
                 self._wait(86400.0)  # paused until Reconnect/stop (no retry storm)
@@ -1570,6 +1570,14 @@ class PrinterConnection:
                 self._close_ws(ws)
                 self._wait(86400.0)
                 continue
+            except socket.gaierror as exc:
+                if self._stop.is_set():
+                    break
+                if self.printer.host.lower().endswith(".local"):
+                    msg = "Could not resolve .local hostname. On Linux, enable Avahi/nss-mdns or enter the printer's RFC 1918 IPv4 address in Config."
+                else:
+                    msg = f"DNS lookup failed: {redact_text(str(exc))[:140]}"
+                self._set_status(CONN_OFFLINE, msg)
             except (OSError, WebSocketError, ValueError) as exc:
                 if self._stop.is_set():
                     break
@@ -2131,7 +2139,7 @@ button{font:inherit;color:var(--text)}
 .hum.dry{color:var(--accent)}.hum.moderate{color:var(--warn)}.hum.humid{color:var(--err)}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px}
 .slots.single{grid-template-columns:minmax(0,1fr)}
-@media (max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.actions .btn.sm{font-size:10px}}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 6px 8px;
   border-radius:10px;background:var(--bg2);border:1px solid var(--line);transition:border-color .15s,background .15s;height:100%}
 .slot:hover{border-color:var(--line2);background:#1b2026}
@@ -2153,7 +2161,7 @@ button{font:inherit;color:var(--text)}
 .edit-icon:disabled{opacity:.55;cursor:not-allowed}
 .actions{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center;margin-top:auto;padding-top:4px;width:100%}
 .actions .btn.sm{flex:1 1 0;min-width:0;padding:4px 6px;white-space:nowrap}
-.ext-wrap{max-width:260px}
+.ext-wrap{max-width:260px;justify-self:start}
 .empty-state{padding:40px 20px;text-align:center;color:var(--muted)}
 .empty-state h3{color:var(--text);margin:0 0 6px}
 .empty-state code{background:var(--card2);padding:1px 6px;border-radius:5px;color:var(--text)}

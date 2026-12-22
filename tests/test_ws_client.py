@@ -310,6 +310,35 @@ class TestControlInterlocks(unittest.TestCase):
             self.assertEqual(ctx.exception.code, "controls_disabled")
             mgr.shutdown()
 
+    def test_multi_cfs_write_routing_box_id_3_and_4(self) -> None:
+        fixture_path = TESTS_DIR / "fixtures" / "multi_cfs_sample.json"
+        import json
+        with fixture_path.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        st = plugin.CfsState()
+        st.apply_message({"state": 0, "feedState": 0, "deviceState": 0})
+        st.apply_message(data)
+
+        mod3 = plugin.build_control_command(
+            "modify_material",
+            {"box_id": 3, "material_id": 2, "color": "#336699", "type": "PLA"},
+            st,
+            enable_controls=True,
+        )
+        self.assertEqual(mod3["params"]["modifyMaterial"]["boxId"], 3)
+        self.assertEqual(mod3["params"]["modifyMaterial"]["id"], 2)
+
+        feed4 = plugin.build_control_command(
+            "feed",
+            {"box_id": 4, "material_id": 1, "direction": "load", "confirmed": True},
+            st,
+            enable_controls=True,
+        )
+        self.assertEqual(
+            feed4["params"]["feedInOrOut"],
+            {"boxId": 4, "materialId": 1, "isFeed": 1},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

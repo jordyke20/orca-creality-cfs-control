@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 import creality_cfs_control_plugin as plugin
 
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "k2pro_box_sample.json"
+MULTI_FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "multi_cfs_sample.json"
 
 
 class TestParser(unittest.TestCase):
@@ -96,6 +97,29 @@ class TestParser(unittest.TestCase):
         self.assertEqual(parsed["units"][1]["humidity_level"], "moderate")
         self.assertEqual(parsed["units"][2]["humidity_level"], "humid")
         self.assertEqual(parsed["units"][3]["error_code"], "FH2853")
+
+    def test_multi_cfs_fixture_sorting_labels_and_states(self) -> None:
+        with MULTI_FIXTURE_PATH.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        parsed = plugin.parse_boxs_info(data["boxsInfo"])
+        units = parsed["units"]
+        self.assertEqual([u["box_id"] for u in units], [1, 2, 3, 4])
+        self.assertIsNotNone(parsed["external"])
+        self.assertEqual(parsed["external"]["box_id"], 0)
+        self.assertEqual(parsed["external"]["label"], "EXT")
+
+        labels = [s["label"] for u in units for s in u["slots"]]
+        tools = [s["tool"] for u in units for s in u["slots"]]
+        self.assertEqual(len(labels), 16)
+        self.assertEqual(labels[0], "1A")
+        self.assertEqual(labels[-1], "4D")
+        self.assertFalse(any(t.startswith("T0") for t in tools))
+
+        # Unit 2 offline, unit 3 half-empty, unit 4 sensor error FH2853
+        self.assertFalse(units[1]["connected"])
+        self.assertEqual(sum(1 for s in units[2]["slots"] if s["empty"]), 2)
+        self.assertEqual(units[3]["error_code"], "FH2853")
+        self.assertEqual(units[3]["humidity_level"], "humid")
 
     def test_hex_color_normalization_and_rejection(self) -> None:
         self.assertEqual(plugin.normalize_hex_color("#0f7b30f"), "#F7B30F")

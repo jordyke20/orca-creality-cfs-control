@@ -1,0 +1,72 @@
+{
+  "boxsInfo": {
+    "enable": 1,
+    "materialBoxs": [
+      {
+        "id": 4,
+        "materialBoxName": "MF003",
+        "state": 1,
+        "type": 0,
+        "temp": 24.0,
+        "humidity": 65.0,
+        "errCode": "FH2853",
+        "materials": [
+          {"id": 0, "vendor": "Generic", "type": "ASA", "name": "Generic ASA", "rfid": "", "color": "#02244aa", "minTemp": 240, "maxTemp": 270, "percent": 100, "state": 1, "selected": 0, "editStatus": 1},
+          {"id": 1, "vendor": "Generic", "type": "PETG", "name": "Generic PETG", "rfid": "00003", "color": "#000ff00", "minTemp": 220, "maxTemp": 260, "percent": 40, "state": 2, "selected": 0, "editStatus": 0},
+          {"id": 2, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1},
+          {"id": 3, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1}
+        ]
+      },
+      {
+        "id": 0,
+        "state": 0,
+        "type": 1,
+        "materials": [
+          {"id": 0, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 100, "state": 1, "selected": 0, "editStatus": 2}
+        ]
+      },
+      {
+        "id": 2,
+        "materialBoxName": "MF003",
+        "state": 0,
+        "type": 0,
+        "temp": 21.0,
+        "humidity": 48.0,
+        "materials": [
+          {"id": 0, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1},
+          {"id": 1, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1},
+          {"id": 2, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1},
+          {"id": 3, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1}
+        ]
+      },
+      {
+        "id": 3,
+        "materialBoxName": "MF003",
+        "state": 1,
+        "type": 0,
+        "temp": 22.0,
+        "humidity": 38.0,
+        "materials": [
+          {"id": 0, "vendor": "Generic", "type": "PLA", "name": "Generic PLA", "rfid": "", "color": "#0ffffff", "minTemp": 190, "maxTemp": 230, "percent": 100, "state": 1, "selected": 0, "editStatus": 1},
+          {"id": 1, "vendor": "Generic", "type": "PLA", "name": "Generic PLA", "rfid": "", "color": "#0000000", "minTemp": 190, "maxTemp": 230, "percent": 100, "state": 1, "selected": 1, "editStatus": 1},
+          {"id": 2, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1},
+          {"id": 3, "vendor": "", "type": "", "name": "", "rfid": "", "color": "", "minTemp": 0, "maxTemp": 0, "percent": 0, "state": 0, "selected": 0, "editStatus": 1}
+        ]
+      },
+      {
+        "id": 1,
+        "materialBoxName": "MF003",
+        "state": 1,
+        "type": 0,
+        "temp": 20.0,
+        "humidity": 32.0,
+        "materials": [
+          {"id": 0, "vendor": "Generic", "type": "PLA", "name": "Generic PLA", "rfid": "00001", "color": "#0ff5500", "minTemp": 190, "maxTemp": 230, "percent": 82, "state": 2, "selected": 0, "editStatus": 0},
+          {"id": 1, "vendor": "Generic", "type": "PLA", "name": "Generic PLA", "rfid": "00001", "color": "#000aa55", "minTemp": 190, "maxTemp": 230, "percent": 55, "state": 2, "selected": 0, "editStatus": 0},
+          {"id": 2, "vendor": "Generic", "type": "PETG", "name": "Generic PETG", "rfid": "00003", "color": "#0cccccc", "minTemp": 220, "maxTemp": 260, "percent": 90, "state": 2, "selected": 0, "editStatus": 0},
+          {"id": 3, "vendor": "Generic", "type": "ABS", "name": "Generic ABS", "rfid": "00004", "color": "#0111111", "minTemp": 240, "maxTemp": 270, "percent": 30, "state": 2, "selected": 0, "editStatus": 0}
+        ]
+      }
+    ]
+  }
+}

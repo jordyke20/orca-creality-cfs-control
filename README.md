@@ -8,13 +8,14 @@ Unofficial community project, not affiliated with Creality or OrcaSlicer.
 
 ## Tested Hardware
 
+Live tests cover Windows 11 with OrcaSlicer `2.5.4` and a Creality K2 Pro (`F012`) with one CFS unit and the External Spool. The plugin is designed for 1-4 CFS units (`1A`-`4D` / `T1A`-`T4D`) plus macOS and Linux, though those combinations are still unverified. On macOS, approve the Local Network permission dialog if prompted. On Linux, `.local` hostnames require Avahi/`nss-mdns` (otherwise enter the printer's RFC 1918 IPv4 address in Config). If you run 2-4 CFS units, sharing redacted `tests/probe_9999.py` output in an Issue helps verify multi-unit layouts and payloads.
+
 | Printer / OS | Read-only monitoring (`:9999`) | Write commands (`boxConfig`, `modifyMaterial`, `feedInOrOut`) |
 | --- | --- | --- |
-| Creality K2 Pro (`F012`), Windows 11, OrcaSlicer `2.5.4` | Verified live | Verified live (`cSelfTest` stays read-only) |
-| Creality K2 / K2 Plus | Unverified | Unverified |
-| Creality Hi | Unverified | Unverified |
-| Creality K1C 2025 | Unverified | Unverified |
-| macOS / Linux | Unverified | Unverified |
+| Creality K2 Pro (`F012`), Windows 11, OrcaSlicer `2.5.4`, 1 CFS + External Spool | Verified live | Verified live (`cSelfTest` stays read-only) |
+| 2-4 linked CFS units (`1A`-`4D` / `T1A`-`T4D`) | Unverified (designed for) | Unverified (designed for) |
+| Creality K2 / K2 Plus / Hi / K1C 2025 | Unverified | Unverified |
+| macOS / Linux | Unverified (designed for) | Unverified (designed for) |
 
 ## What It Does
 
